@@ -26,6 +26,9 @@ function Navbar() {
                 <Link className="nav-link" to="/"><i className="bi bi-house-door me-1"></i>Home</Link>
               </li>
               <li className="nav-item">
+                <Link className="nav-link" to="/book"><i className="bi bi-house-door me-1"></i>Book</Link>
+              </li>
+              <li className="nav-item">
                 <Link className="nav-link" to="/team"><i className="bi bi-people me-1"></i>Team</Link>
               </li>
               <li className="nav-item">

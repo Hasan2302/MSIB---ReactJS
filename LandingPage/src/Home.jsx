@@ -1,6 +1,31 @@
-import React from 'react';
+import React, { useState } from 'react';
+import booksData from './Utils/books';
 
 function Home() {
+    const [books, setBooks] = useState(booksData);
+    const [showModal, setShowModal] = useState(false);
+    const [newBook, setNewBook] = useState({
+      title: '',
+      author: '',
+      year: '',
+      description: '',
+      image: '',
+    });
+
+    const handleInputChange = (e) => {
+      const { name, value } = e.target;
+      setNewBook({ ...newBook, [name]: value });
+    };
+
+    const addBook = () => {
+      const bookToAdd = {
+        id: books.length + 1,
+        ...newBook,
+      };
+      setBooks([...books, bookToAdd]);
+      setShowModal(false);
+      setNewBook({ title: '', author: '', year: '', description: '', image: '' });
+    };
     return (
       <div style={{ backgroundColor: "#fff3e6" }}>
         {/* Hero Section */}
@@ -24,68 +49,104 @@ function Home() {
   
         {/* Featured Packages */}
         <section className="py-5 bg-white">
-          <div className="container">
-            <h2>Featured Book Packages</h2>
-            <ul className="nav nav-tabs mb-3">
-              <li className="nav-item"><a className="nav-link active" href="#">All Genres</a></li>
-              <li className="nav-item"><a className="nav-link" href="#">Classics</a></li>
-              <li className="nav-item"><a className="nav-link" href="#">Mystery</a></li>
-              <li className="nav-item"><a className="nav-link" href="#">Sci-Fi</a></li>
-              <li className="nav-item"><a className="nav-link" href="#">Romance</a></li>
-              <li className="nav-item"><a className="nav-link" href="#">History</a></li>
-              <li className="nav-item"><a className="nav-link" href="#">Children</a></li>
-              <li className="nav-item"><a className="nav-link" href="#">Fantasy</a></li>
-              <li className="nav-item"><a className="nav-link" href="#">Non-Fiction</a></li>
-              <li className="nav-item"><a className="nav-link" href="#">Self-Help</a></li>
-            </ul>
-            <div className="row g-4">
-              <div className="col-md-3">
+        <div className="container">
+          <h2>Featured Book Packages</h2>
+          <button className="btn btn-primary mb-4" onClick={() => setShowModal(true)}>
+            Add New Book
+          </button>
+          <div className="row g-4">
+            {books.map((book) => (
+              <div className="col-md-4" key={book.id}>
                 <div className="card shadow-sm">
+                  <img src={book.image} className="card-img-top" alt={book.title} />
                   <div className="card-body">
-                    <img src="https://via.placeholder.com/50" alt="Icon" />
-                    <h5>Full Classic Collection</h5>
-                    <p>Includes 12 books</p>
-                    <p className="fw-bold">$43.00 $30.00</p>
-                    <button className="btn btn-success btn-sm rounded-pill">Add</button>
+                    <h5 className="card-title">{book.title}</h5>
+                    <p className="card-text">{book.description}</p>
+                    <p className="card-text">
+                      <small className="text-muted">By {book.author} ({book.year})</small>
+                    </p>
+                    <button className="btn btn-success btn-sm rounded-pill">Add to Cart</button>
                   </div>
                 </div>
               </div>
-              <div className="col-md-3">
-                <div className="card shadow-sm">
-                  <div className="card-body">
-                    <img src="https://via.placeholder.com/50" alt="Icon" />
-                    <h5>Comprehensive Mystery Set</h5>
-                    <p>Includes 11 books with adventure</p>
-                    <p className="fw-bold">$24.00</p>
-                    <button className="btn btn-success btn-sm rounded-pill">Add</button>
-                  </div>
-                </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+        {showModal && (
+        <div className="modal" style={{ display: 'block', backgroundColor: 'rgba(0,0,0,0.5)' }}>
+          <div className="modal-dialog">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h5 className="modal-title">Add New Book</h5>
+                <button className="btn-close" onClick={() => setShowModal(false)}></button>
               </div>
-              <div className="col-md-3">
-                <div className="card shadow-sm">
-                  <div className="card-body">
-                    <img src="https://via.placeholder.com/50" alt="Icon" />
-                    <h5>Children's Reading Package</h5>
-                    <p>Includes 32 books</p>
-                    <p className="fw-bold">$30.00 $22.00</p>
-                    <button className="btn btn-success btn-sm rounded-pill">Add</button>
+              <div className="modal-body">
+                <form>
+                  <div className="mb-3">
+                    <label className="form-label">Title</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      name="title"
+                      value={newBook.title}
+                      onChange={handleInputChange}
+                    />
                   </div>
-                </div>
+                  <div className="mb-3">
+                    <label className="form-label">Author</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      name="author"
+                      value={newBook.author}
+                      onChange={handleInputChange}
+                    />
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label">Year</label>
+                    <input
+                      type="number"
+                      className="form-control"
+                      name="year"
+                      value={newBook.year}
+                      onChange={handleInputChange}
+                    />
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label">Description</label>
+                    <textarea
+                      className="form-control"
+                      name="description"
+                      value={newBook.description}
+                      onChange={handleInputChange}
+                    ></textarea>
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label">Image URL</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      name="image"
+                      value={newBook.image}
+                      onChange={handleInputChange}
+                    />
+                  </div>
+                </form>
               </div>
-              <div className="col-md-3">
-                <div className="card shadow-sm">
-                  <div className="card-body">
-                    <img src="https://via.placeholder.com/50" alt="Icon" />
-                    <h5>Sci-Fi Adventure Set</h5>
-                    <p>Includes 07 books</p>
-                    <p className="fw-bold">$36.00</p>
-                    <button className="btn btn-success btn-sm rounded-pill">Add</button>
-                  </div>
-                </div>
+              <div className="modal-footer">
+                <button className="btn btn-secondary" onClick={() => setShowModal(false)}>
+                  Cancel
+                </button>
+                <button className="btn btn-primary" onClick={addBook}>
+                  Add Book
+                </button>
               </div>
             </div>
           </div>
-        </section>
+        </div>
+        )}
   
         {/* Reviews */}
         <section className="py-5 bg-white">
