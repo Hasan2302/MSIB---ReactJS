@@ -1,102 +1,148 @@
 import { useEffect, useState } from "react";
-import { getBooks, createBook } from "../_services/books";
-import { getGenres } from "../_services/genres";
+import { useNavigate } from "react-router-dom";
 import api from "../_api";
 
 export const useBooks = () => {
-  const [books, setBooks] = useState([]);
-  const [filteredBooks, setFilteredBooks] = useState([]);
-  const [genres, setGenres] = useState([]);
-  const [authors, setAuthors] = useState([]);
-  const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+    const [books, setBooks] = useState([]);
+    const [filteredBooks, setFilteredBooks] = useState([]);
+    const [search, setSearch] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const navigate = useNavigate();
 
-  // Fetch Books, Genres, dan Authors
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const [booksData, genresData, authorsData] = await Promise.all([
-          getBooks(),
-          getGenres(),
-          api.get("/authors").then(res => res.data),
-        ]);
-        setBooks(booksData);
-        setFilteredBooks(booksData);
-        setGenres(genresData);
-        setAuthors(authorsData);
-      } catch (error) {
-        console.error("Error fetching data:", error);
-        setError("Failed to load data");
-      } finally {
-        setLoading(false);
-      }
+    // Fetch Books
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                setLoading(true);
+                const { data } = await api.get("/books");
+                setBooks(data);
+                setFilteredBooks(data);
+            } catch (error) {
+                console.error("Error fetching books:", {
+                    message: error.message,
+                    status: error.response?.status,
+                    data: error.response?.data,
+                });
+                if (error.response?.status === 401 || error.response?.status === 403) {
+                    localStorage.removeItem("auth_token");
+                    localStorage.removeItem("user_role");
+                    navigate("/login");
+                } else {
+                    setError(`Failed to load books: ${error.response?.data?.message || error.message}`);
+                }
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchData();
+    }, [navigate]);
+
+    // Search Filter
+    useEffect(() => {
+        setFilteredBooks(
+            books.filter((book) =>
+                book.title.toLowerCase().includes(search.toLowerCase())
+            )
+        );
+    }, [search, books]);
+
+    // Handle Add Book
+    const handleAddBook = async (formData, resetForm, closeModal) => {
+        try {
+            const payload = {
+                title: formData.title,
+                description: formData.description,
+                author_id: formData.author_id,
+                genre_id: formData.genre_id,
+                price: parseFloat(formData.price) || null,
+                stock: parseInt(formData.stock) || null,
+            };
+            const { data } = await api.post("/books", payload);
+            setBooks([...books, data]);
+            setFilteredBooks([...books, data]);
+            resetForm();
+            closeModal();
+        } catch (error) {
+            console.error("Error adding book:", {
+                message: error.message,
+                status: error.response?.status,
+                data: error.response?.data,
+            });
+            if (error.response?.status === 401 || error.response?.status === 403) {
+                localStorage.removeItem("auth_token");
+                localStorage.removeItem("user_role");
+                navigate("/login");
+            } else {
+                setError(`Failed to add book: ${error.response?.data?.message || error.message}`);
+            }
+        }
     };
-    fetchData();
-  }, []);
 
-  // Search Filter
-  useEffect(() => {
-    setFilteredBooks(
-      books.filter(
-        (book) =>
-          book.title.toLowerCase().includes(search.toLowerCase()) ||
-          book.author.name.toLowerCase().includes(search.toLowerCase())
-      )
-    );
-  }, [search, books]);
+    // Handle Update Book
+    const handleUpdateBook = async (id, formData, resetForm, closeModal) => {
+        try {
+            const payload = {
+                title: formData.title,
+                description: formData.description,
+                author_id: formData.author_id,
+                genre_id: formData.genre_id,
+                price: parseFloat(formData.price) || null,
+                stock: parseInt(formData.stock) || null,
+            };
+            const { data } = await api.put(`/books/${id}`, payload);
+            setBooks(books.map((book) => (book.id === id ? data : book)));
+            setFilteredBooks(filteredBooks.map((book) => (book.id === id ? data : book)));
+            resetForm();
+            closeModal();
+        } catch (error) {
+            console.error("Error updating book:", {
+                message: error.message,
+                status: error.response?.status,
+                data: error.response?.data,
+            });
+            if (error.response?.status === 401 || error.response?.status === 403) {
+                localStorage.removeItem("auth_token");
+                localStorage.removeItem("user_role");
+                navigate("/login");
+            } else {
+                setError(`Failed to update book: ${error.response?.data?.message || error.message}`);
+            }
+        }
+    };
 
-  // Handle Add Book
-  const handleAddBook = async (formData, resetForm, closeModal) => {
-    try {
-      const payload = {
-        title: formData.title,
-        description: formData.description,
-        genre_id: parseInt(formData.genre_id),
-        price: parseFloat(formData.price),
-        stock: parseInt(formData.stock),
-        author_id: parseInt(formData.author_id),
-      };
-      const newBook = await createBook(payload);
-      setBooks([...books, newBook]);
-      setFilteredBooks([...books, newBook]);
-      resetForm();
-      closeModal();
-    } catch (error) {
-      console.error("Error adding book:", error);
-      if (error.response) {
-        console.log("Server response:", error.response.data);
-        setError(`Failed to add book: ${error.response.data.message || error.message}`);
-      } else {
-        setError("Failed to add book: Network error");
-      }
-    }
-  };
+    // Handle Delete
+    const handleDelete = async (id) => {
+        if (!window.confirm("Are you sure you want to delete this book?")) return;
+        try {
+            await api.delete(`/books/${id}`);
+            setBooks(books.filter((book) => book.id !== id));
+            setFilteredBooks(filteredBooks.filter((book) => book.id !== id));
+        } catch (error) {
+            console.error("Error deleting book:", {
+                message: error.message,
+                status: error.response?.status,
+                data: error.response?.data,
+            });
+            if (error.response?.status === 401 || error.response?.status === 403) {
+                localStorage.removeItem("auth_token");
+                localStorage.removeItem("user_role");
+                navigate("/login");
+            } else {
+                setError(`Failed to delete book: ${error.response?.data?.message || error.message}`);
+            }
+        }
+    };
 
-  // Handle Delete
-  const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this book?")) return;
-    try {
-      await api.delete(`/books/${id}`);
-      setBooks(books.filter((book) => book.id !== id));
-      setFilteredBooks(filteredBooks.filter((book) => book.id !== id));
-    } catch (error) {
-      console.error("Error deleting book:", error);
-      setError("Failed to delete book");
-    }
-  };
-
-  return {
-    books,
-    filteredBooks,
-    genres,
-    authors,
-    search,
-    setSearch,
-    loading,
-    error,
-    handleAddBook,
-    handleDelete,
-  };
+    return {
+        books,
+        filteredBooks,
+        search,
+        setSearch,
+        loading,
+        error,
+        handleAddBook,
+        handleUpdateBook,
+        handleDelete,
+    };
 };

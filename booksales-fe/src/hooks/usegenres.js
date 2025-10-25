@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getGenres, createGenre, deleteGenre } from "../_services/genres";
+import api from "../_api";
 
 export const useGenres = () => {
     const [genres, setGenres] = useState([]);
@@ -17,8 +18,12 @@ export const useGenres = () => {
                 setGenres(genresData);
                 setFilteredGenres(genresData);
             } catch (error) {
-                console.error("Error fetching genres:", error);
-                setError("Failed to load genres");
+                console.error("Error fetching genres:", {
+                    message: error.message,
+                    status: error.response?.status,
+                    data: error.response?.data,
+                });
+                setError(`Failed to load genres: ${error.response?.data?.message || error.message}`);
             } finally {
                 setLoading(false);
             }
@@ -45,13 +50,31 @@ export const useGenres = () => {
             resetForm();
             closeModal();
         } catch (error) {
-            console.error("Error adding genre:", error);
-            if (error.response) {
-                console.log("Server response:", error.response.data);
-                setError(`Failed to add genre: ${error.response.data.message || error.message}`);
-            } else {
-                setError("Failed to add genre: Network error");
-            }
+            console.error("Error adding genre:", {
+                message: error.message,
+                status: error.response?.status,
+                data: error.response?.data,
+            });
+            setError(`Failed to add genre: ${error.response?.data?.message || error.message}`);
+        }
+    };
+
+    // Handle Update Genre
+    const handleUpdateGenre = async (id, formData, resetForm, closeModal) => {
+        try {
+            const payload = { name: formData.name };
+            const updatedGenre = await api.put(`/genres/${id}`, payload);
+            setGenres(genres.map((genre) => (genre.id === id ? updatedGenre.data : genre)));
+            setFilteredGenres(filteredGenres.map((genre) => (genre.id === id ? updatedGenre.data : genre)));
+            resetForm();
+            closeModal();
+        } catch (error) {
+            console.error("Error updating genre:", {
+                message: error.message,
+                status: error.response?.status,
+                data: error.response?.data,
+            });
+            setError(`Failed to update genre: ${error.response?.data?.message || error.message}`);
         }
     };
 
@@ -63,8 +86,12 @@ export const useGenres = () => {
             setGenres(genres.filter((genre) => genre.id !== id));
             setFilteredGenres(filteredGenres.filter((genre) => genre.id !== id));
         } catch (error) {
-            console.error("Error deleting genre:", error);
-            setError("Failed to delete genre");
+            console.error("Error deleting genre:", {
+                message: error.message,
+                status: error.response?.status,
+                data: error.response?.data,
+            });
+            setError(`Failed to delete genre: ${error.response?.data?.message || error.message}`);
         }
     };
 
@@ -76,6 +103,7 @@ export const useGenres = () => {
         loading,
         error,
         handleAddGenre,
+        handleUpdateGenre,
         handleDelete,
     };
 };

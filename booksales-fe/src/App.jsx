@@ -9,6 +9,7 @@ import Dashboard from './pages/admin/index.jsx'
 import AdminBooks from './pages/admin/books/index.jsx'
 import BooksCreate from './pages/admin/books/create.jsx'
 import AdminGenres from './pages/admin/genres/index.jsx'
+import AdminAuthors from './pages/admin/authors/index.jsx'
 
 function App() {
   return (
@@ -28,6 +29,7 @@ function App() {
           <Route path='admin' element={<AdminLayout />}>
             <Route index element={<Dashboard />} />
             <Route path='genres' element={<AdminGenres />} />
+            <Route path='authors' element={<AdminAuthors />} />
 
             <Route path='books'>
               <Route index element={<AdminBooks />} />
