@@ -1,6 +1,54 @@
-import { Outlet } from "react-router-dom";
+import { useNavigate, Outlet } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { logout } from "../_services/auth";
 
 export default function AdminLayout() {
+  const navigate = useNavigate();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const userInfo = localStorage.getItem("user_info");
+  const user = userInfo ? JSON.parse(userInfo) : null;
+
+  useEffect(() => {
+    const role = localStorage.getItem("user_role");
+  
+    if (role !== "admin") {
+      localStorage.clear();
+      navigate("/login", { replace: true });
+    } else {
+      setIsAuthenticated(true);
+      setIsLoading(false);
+    }
+  }, [navigate]);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-gray-500">Checking authentication...</div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return null;
+  }
+
+  const handleLogout = async () => {
+    const token = localStorage.getItem("auth_token");
+  
+    if (token) {
+      await logout(token);
+    }
+  
+    localStorage.removeItem("auth_token");
+    localStorage.removeItem("user_role");
+    localStorage.removeItem("user_info");
+  
+    navigate("/login", { replace: true });
+  };
+
   return (
     <>
       <div className="antialiased bg-gray-50 dark:bg-gray-900">
@@ -78,9 +126,16 @@ export default function AdminLayout() {
                 </svg>
               </button>
 
+              <Link
+                to="/register"
+                className="bg-gray-100 hover:bg-gray-200 focus:ring-4 focus:ring-indigo-300 font-medium rounded-lg text-sm px-4 lg:px-5 py-2 lg:py-2.5 mr-2"
+              >
+                {user.name}
+              </Link>
+
               <button
                 type="button"
-                className="flex mx-3 text-sm bg-gray-800 rounded-full md:mr-0 focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600"
+                className="flex mx-3 text-sm rounded-full md:mr-0 focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600"
                 id="user-menu-button"
                 aria-expanded="false"
                 data-dropdown-toggle="dropdown"
@@ -282,6 +337,14 @@ export default function AdminLayout() {
                   </svg>
                   <span className="ml-3">Help</span>
                 </a>
+              </li>
+              <li>
+                <button
+                  onClick={handleLogout}
+                  className="flex bg-red-100 hover:bg-red-200 items-center p-2 text-base font-medium text-red-900 rounded-lg transition duration-7"
+                >
+                  <span className="ml-3">Logout</span>
+                </button>
               </li>
             </ul>
           </div>
