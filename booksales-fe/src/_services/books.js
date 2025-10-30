@@ -14,3 +14,8 @@ export const createBook = async (data) => {
     throw error;
   }
 };
+
+export const getBookById = async (id) => {
+  const { data } = await api.get(`/books/${id}`);
+  return data;
+};

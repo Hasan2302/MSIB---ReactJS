@@ -1,130 +1,160 @@
+/* eslint-disable no-unused-vars */
+import { motion, AnimatePresence } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
 import { logout } from "../_services/auth";
+import { useState } from "react";
+import {
+  MagnifyingGlassIcon,
+  ShoppingBagIcon,
+  UserCircleIcon,
+  ChevronDownIcon,
+  ArrowRightOnRectangleIcon,
+  Cog6ToothIcon,
+  UserIcon,
+} from "@heroicons/react/24/outline";
+/* eslint-enable no-unused-vars */
 
 export default function Navbar() {
   const navigate = useNavigate();
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const token = localStorage.getItem("auth_token");
-
   const userInfo = localStorage.getItem("user_info");
   const user = userInfo ? JSON.parse(userInfo) : null;
 
   const handleLogout = async () => {
-    const token = localStorage.getItem("auth_token");
     if (token) await logout(token);
-  
     localStorage.removeItem("auth_token");
     localStorage.removeItem("user_role");
     localStorage.removeItem("user_info");
-  
     navigate("/login", { replace: true });
   };
 
   return (
-    <header>
-      <nav className="bg-white border-gray-200 px-4 lg:px-6 py-2.5 dark:bg-gray-800">
-        <div className="flex flex-wrap justify-between items-center mx-auto max-w-screen-xl">
-          <Link to="/" className="flex items-center">
-            <img
-              src="https://flowbite.com/docs/images/logo.svg"
-              className="mr-3 h-6 sm:h-9"
-              alt="Flowbite Logo"
-            />
-            <span className="self-center text-xl font-semibold whitespace-nowrap dark:text-white">
-              Flowbite
-            </span>
-          </Link>
+    <motion.nav
+      initial={{ y: -100 }}
+      animate={{ y: 0 }}
+      transition={{ duration: 0.6, ease: "easeOut" }}
+      className="relative backdrop-blur-md border-b border-slate-200 px-6 py-4 md:px-12 lg:px-20"
+    >
+      <div className="flex items-center justify-between max-w-7xl mx-auto">
+        {/* Logo */}
+        <Link to="/" className="flex items-center space-x-2">
+          <div className="w-8 h-8 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-lg"></div>
+          <span className="text-2xl font-bold text-slate-900">Book.Self</span>
+        </Link>
 
-          <div className="flex items-center lg:order-2">
-            {token && user ? (
-              <>
-                <span className="mr-4 text-gray-800 dark:text-white hidden sm:inline">
-                  Halo, {user.name}
-                </span>
-
-                <button
-                  onClick={handleLogout}
-                  className="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-4 lg:px-5 py-2 lg:py-2.5 mr-2 dark:bg-red-600 dark:hover:bg-red-700 focus:outline-none dark:focus:ring-red-800"
-                >
-                  Logout
-                </button>
-              </>
-            ) : (
-              <>
-                <Link
-                  to="/login"
-                  className="text-gray-800 dark:text-white hover:bg-gray-50 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-4 lg:px-5 py-2 lg:py-2.5 mr-2 dark:hover:bg-gray-700 focus:outline-none dark:focus:ring-gray-800"
-                >
-                  Login
-                </Link>
-                <Link
-                  to="/register"
-                  className="text-white bg-indigo-700 hover:bg-indigo-800 focus:ring-4 focus:ring-indigo-300 font-medium rounded-lg text-sm px-4 lg:px-5 py-2 lg:py-2.5 mr-2 dark:bg-indigo-600 dark:hover:bg-indigo-700 focus:outline-none dark:focus:ring-indigo-800"
-                >
-                  Bergabung
-                </Link>
-              </>
-            )}
-
-            <button
-              data-collapse-toggle="mobile-menu-2"
-              type="button"
-              className="inline-flex items-center p-2 ml-1 text-sm text-gray-500 rounded-lg lg:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 dark:focus:ring-gray-600"
-              aria-controls="mobile-menu-2"
-              aria-expanded="false"
+        {/* Desktop Menu */}
+        <div className="hidden md:flex items-center space-x-8">
+          {["Home", "Book", "Blog", "Services", "About"].map((item) => (
+            <Link
+              key={item}
+              to={
+              item === "Home" ? "/" :
+              item === "Book" ? "/books" :
+              `#`}
+              className="text-slate-700 hover:text-slate-900 transition-colors font-medium"
             >
-              <span className="sr-only">Open main menu</span>
-              <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  fillRule="evenodd"
-                  d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </button>
-          </div>
-
-          <div
-            className="hidden justify-between items-center w-full lg:flex lg:w-auto lg:order-1"
-            id="mobile-menu-2"
-          >
-            <ul className="flex flex-col mt-4 font-medium lg:flex-row lg:space-x-8 lg:mt-0">
-              <li>
-                <Link
-                  to="/"
-                  className="block py-2 pr-4 pl-3 text-white rounded bg-indigo-700 lg:bg-transparent lg:text-indigo-700 lg:p-0 dark:text-white"
-                >
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/books"
-                  className="block py-2 pr-4 pl-3 text-gray-700 border-b border-gray-100 hover:bg-gray-50 lg:hover:bg-transparent lg:border-0 lg:hover:text-indigo-700 lg:p-0 dark:text-gray-400 lg:dark:hover:text-white dark:hover:bg-gray-700 dark:hover:text-white lg:dark:hover:bg-transparent dark:border-gray-700"
-                >
-                  Buku Terlaris
-                </Link>
-              </li>
-              <li>
-                <a
-                  href="#"
-                  className="block py-2 pr-4 pl-3 text-gray-700 border-b border-gray-100 hover:bg-gray-50 lg:hover:bg-transparent lg:border-0 lg:hover:text-indigo-700 lg:p-0 dark:text-gray-400 lg:dark:hover:text-white dark:hover:bg-gray-700 dark:hover:text-white lg:dark:hover:bg-transparent dark:border-gray-700"
-                >
-                  Blog
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#"
-                  className="block py-2 pr-4 pl-3 text-gray-700 border-b border-gray-100 hover:bg-gray-50 lg:hover:bg-transparent lg:border-0 lg:hover:text-indigo-700 lg:p-0 dark:text-gray-400 lg:dark:hover:text-white dark:hover:bg-gray-700 dark:hover:text-white lg:dark:hover:bg-transparent dark:border-gray-700"
-                >
-                  Layanan
-                </a>
-              </li>
-            </ul>
-          </div>
+              {item}
+            </Link>
+          ))}
         </div>
-      </nav>
-    </header>
+
+        {/* Right Icons + Auth */}
+        <div className="flex items-center space-x-4">
+          {/* Search */}
+          <MagnifyingGlassIcon className="w-5 h-5 text-slate-700 cursor-pointer hover:text-slate-900 transition-colors" />
+
+          {/* Cart */}
+          <ShoppingBagIcon className="w-5 h-5 text-slate-700 cursor-pointer hover:text-slate-900 transition-colors" />
+
+          {/* User Auth */}
+          {token && user ? (
+            <div className="relative">
+              <button
+                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                className="flex items-center space-x-2 text-slate-700 hover:text-slate-900 transition-colors font-medium"
+              >
+                <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold text-sm">
+                  {user.name.charAt(0).toUpperCase()}
+                </div>
+                <span className="hidden lg:inline">{user.name}</span>
+                <ChevronDownIcon className={`w-4 h-4 transition-transform ${isDropdownOpen ? "rotate-180" : ""}`} />
+              </button>
+
+              {/* Dropdown */}
+              <AnimatePresence>
+                {isDropdownOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.2 }}
+                    className="absolute right-0 mt-3 w-56 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden"
+                    onClick={() => setIsDropdownOpen(false)}
+                  >
+                    <div className="p-4 border-b border-slate-100">
+                      <p className="font-semibold text-slate-900">{user.name}</p>
+                      <p className="text-sm text-slate-500">{user.email}</p>
+                    </div>
+
+                    <div className="py-2">
+                      <Link
+                        to="/profile"
+                        className="flex items-center space-x-3 px-4 py-2.5 text-slate-700 hover:bg-slate-50 transition-colors"
+                      >
+                        <UserIcon className="w-5 h-5" />
+                        <span>Profile</span>
+                      </Link>
+                      <Link
+                        to="/settings"
+                        className="flex items-center space-x-3 px-4 py-2.5 text-slate-700 hover:bg-slate-50 transition-colors"
+                      >
+                        <Cog6ToothIcon className="w-5 h-5" />
+                        <span>Settings</span>
+                      </Link>
+                      <button
+                        onClick={handleLogout}
+                        className="flex items-center space-x-3 px-4 py-2.5 text-red-600 hover:bg-red-50 transition-colors w-full text-left"
+                      >
+                        <ArrowRightOnRectangleIcon className="w-5 h-5" />
+                        <span>Logout</span>
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="text-slate-700 hover:text-slate-900 font-medium transition-colors"
+              >
+                Login
+              </Link>
+              <Link
+                to="/register"
+                className="bg-indigo-600 text-white px-5 py-2 rounded-full font-medium hover:bg-indigo-700 transition-colors shadow-md"
+              >
+                Bergabung
+              </Link>
+            </>
+          )}
+
+          {/* Mobile Menu Toggle */}
+          <button className="md:hidden">
+            <svg className="w-6 h-6 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Menu (Hidden for now - bisa ditambah nanti) */}
+      <div className="md:hidden mt-4 hidden">
+        {/* Tambahkan mobile menu jika perlu */}
+      </div>
+    </motion.nav>
   );
 }

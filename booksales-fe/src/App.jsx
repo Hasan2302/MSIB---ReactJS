@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Home from './pages/public/index.jsx'
 import PublicLayout from './layouts/public.jsx'
-import Books from './pages/public/index.jsx'
+import Books from './pages/public/books/index.jsx'
 import Login from './pages/auth/login.jsx'
 import Register from './pages/auth/register.jsx'
 import AdminLayout from './layouts/admin.jsx'
@@ -10,6 +10,7 @@ import AdminBooks from './pages/admin/books/index.jsx'
 import BooksCreate from './pages/admin/books/create.jsx'
 import AdminGenres from './pages/admin/genres/index.jsx'
 import AdminAuthors from './pages/admin/authors/index.jsx'
+import ShowBook from './pages/public/books/show.jsx'
 
 function App() {
   return (
@@ -19,7 +20,10 @@ function App() {
 
           <Route element={<PublicLayout />}>
             <Route index element={<Home />} />
-            <Route path='books' element={<Books />} />
+            <Route path='books'>
+              <Route index element={<Books />} />
+              <Route path=':id' element={<ShowBook />} />
+            </Route>
           </Route>
 
           {/* Auth */}
